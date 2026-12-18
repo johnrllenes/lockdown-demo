@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import lockdownTitleCrest from '../assets/images/lockdown_title_crest_1797175835036.jpg';
 import stageArchiveWing from '../assets/images/stage_archive_wing_1797175834244.jpg';
 import stageCampusCorridor from '../assets/images/stage_campus_corridor_1797424943853.jpg';
-// Temporary fallback if those 5 stage .jpg files are missing from src/assets/images/
-const stageCampusGatesNight = "";
-const stageCourtyardWalkway = "";
-const stageDetentionWing = "";
-const stageMediaLab = "";
-const stageShowdownHall = "";
+// Temporary fallbacks for missing stage image assets so builds/runtime don't throw
+const stageForumHall = '';
+const stageLockdownHall = '';
+const stageServerCorridor = '';
+const stageCampusGatesNight = '';
+const stageCourtyardWalkway = '';
+const stageDetentionWing = '';
+const stageMediaLab = '';
+const stageShowdownHall = '';
 import stageTribunalFloor from '../assets/images/stage_tribunal_floor_1797175834178.jpg';
 import type { ExtendedStageId } from '../types/app';
 
