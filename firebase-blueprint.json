@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "TrialQuestion": {
+      "title": "TrialQuestion",
+      "description": "A mathematically verified Grade 11 propositional logic question used in Practice Class Trials.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "competency": {
+          "type": "string",
+          "enum": ["propositions", "connectives", "conditionals", "tautologies", "mixed"]
+        },
+        "promptType": {
+          "type": "string",
+          "enum": ["recall", "cross_exam"]
+        },
+        "difficulty": {
+          "type": "integer"
+        },
+        "speaker": {
+          "type": "string",
+          "enum": ["Alex", "Rose", "Marco", "Sora", "Myles", "Hana", "Dimitri", "Lukas", "AXIOM"]
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["forum", "tribunal", "server", "archive"]
+        },
+        "statement": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "contextClues": {
+          "type": "array",
+          "description": "Up to 4 Truth Bullet clues assigned to variables p, q, r, s."
+        },
+        "symbolicForm": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "options": {
+          "type": "array",
+          "description": "2 to 4 answer options."
+        },
+        "correctIndex": {
+          "type": "integer"
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "randomSeed": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["curated", "gemini_verified", "procedural"]
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "competency",
+        "promptType",
+        "difficulty",
+        "speaker",
+        "stage",
+        "statement",
+        "contextClues",
+        "symbolicForm",
+        "options",
+        "correctIndex",
+        "explanation",
+        "randomSeed",
+        "source",
+        "isPublic",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Per-learner progress across Lesson Book modules and Practice Class Trials.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "completedModules": {
+          "type": "array",
+          "description": "Up to 5 completed module identifiers."
+        },
+        "classicBestPercent": {
+          "type": "integer"
+        },
+        "endlessHighScore": {
+          "type": "integer"
+        },
+        "totalAnswered": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "completedModules",
+        "classicBestPercent",
+        "endlessHighScore",
+        "totalAnswered",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/trialQuestions/{questionId}": {
+      "schema": {
+        "$ref": "#/entities/TrialQuestion"
+      },
+      "description": "Shared verified propositional logic question bank for randomized Practice Class Trials."
+    },
+    "/userProgress/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Owner-scoped learner study and trial performance records."
+    }
+  }
+}

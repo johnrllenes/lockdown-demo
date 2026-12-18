@@ -1,0 +1,6 @@
+{
+  "name": "LOCKDOWN: Logic Gates",
+  "description": "A gamified Grade 11 General Mathematics propositional logic learning experience, interactive investigation board, and courtroom-style practice trial trainer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

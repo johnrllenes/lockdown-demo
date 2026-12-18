@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidTrialQuestion(data) {
+      return data.keys().hasAll([
+        'id', 'competency', 'promptType', 'difficulty', 'speaker', 'stage',
+        'statement', 'contextClues', 'symbolicForm', 'options', 'correctIndex',
+        'explanation', 'randomSeed', 'source', 'isPublic', 'createdByUid', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'competency', 'promptType', 'difficulty', 'speaker', 'stage',
+        'statement', 'contextClues', 'symbolicForm', 'options', 'correctIndex',
+        'explanation', 'randomSeed', 'source', 'isPublic', 'createdByUid', 'createdAt'
+      ])
+      && data.id is string && data.id.size() >= 1 && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.competency in ['propositions', 'connectives', 'conditionals', 'tautologies', 'mixed']
+      && data.promptType in ['recall', 'cross_exam']
+      && data.difficulty is int && data.difficulty >= 1 && data.difficulty <= 3
+      && data.speaker in ['Alex', 'Rose', 'Marco', 'Sora', 'Myles', 'Hana', 'Dimitri', 'Lukas', 'AXIOM']
+      && data.stage in ['forum', 'tribunal', 'server', 'archive']
+      && data.statement is string && data.statement.size() >= 1 && data.statement.size() <= 600
+      && data.contextClues is list && data.contextClues.size() <= 4
+      && (data.contextClues.size() == 0 || (data.contextClues[0] is string && data.contextClues[0].size() <= 240))
+      && data.symbolicForm is string && data.symbolicForm.size() <= 120
+      && data.options is list && data.options.size() >= 2 && data.options.size() <= 4
+      && (data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 240)
+      && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex < data.options.size()
+      && data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 600
+      && (data.randomSeed is float || data.randomSeed is int) && data.randomSeed >= 0 && data.randomSeed < 1
+      && data.source in ['curated', 'gemini_verified', 'procedural']
+      && data.isPublic is bool && data.isPublic == true
+      && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 && data.createdByUid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.createdAt is timestamp;
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll([
+        'uid', 'completedModules', 'classicBestPercent', 'endlessHighScore', 'totalAnswered', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'completedModules', 'classicBestPercent', 'endlessHighScore', 'totalAnswered', 'updatedAt'
+      ])
+      && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.completedModules is list && data.completedModules.size() <= 5
+      && (data.completedModules.size() == 0 || (data.completedModules[0] is string && data.completedModules[0].size() <= 20))
+      && data.classicBestPercent is int && data.classicBestPercent >= 0 && data.classicBestPercent <= 100
+      && data.endlessHighScore is int && data.endlessHighScore >= 0 && data.endlessHighScore <= 10000
+      && data.totalAnswered is int && data.totalAnswered >= 0 && data.totalAnswered <= 100000
+      && data.updatedAt is timestamp;
+    }
+
+    match /trialQuestions/{questionId} {
+      allow get: if isValidId(questionId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(questionId)
+        && isValidTrialQuestion(incoming())
+        && incoming().id == questionId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(questionId)
+        && isValidTrialQuestion(incoming())
+        && existing().createdByUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'statement', 'contextClues', 'symbolicForm', 'options', 'correctIndex', 'explanation', 'difficulty'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(questionId)
+        && existing().createdByUid == request.auth.uid;
+    }
+
+    match /userProgress/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProgress(incoming())
+        && incoming().uid == userId
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProgress(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'completedModules', 'classicBestPercent', 'endlessHighScore', 'totalAnswered', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}
