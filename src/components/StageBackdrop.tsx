@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import lockdownTitleCrest from '../assets/images/lockdown_title_crest_1797175835036.jpg';
 import stageArchiveWing from '../assets/images/stage_archive_wing_1797175834244.jpg';
 import stageCampusCorridor from '../assets/images/stage_campus_corridor_1797424943853.jpg';
-import stageCampusGatesNight from '../assets/images/stage_campus_gates_1797595746192.jpg';
-import stageCourtyardWalkway from '../assets/images/stage_courtyard_walkway_1797595745826.jpg';
-import stageDetentionWing from '../assets/images/stage_detention_wing_1797595745804.jpg';
-import stageForumHall from '../assets/images/stage_forum_hall_1797175834208.jpg';
-import stageLockdownHall from '../assets/images/stage_lockdown_hall_1797424943835.jpg';
-import stageMediaLab from '../assets/images/stage_media_lab_1797595746282.jpg';
-import stageServerCorridor from '../assets/images/stage_server_corridor_1797175834724.jpg';
-import stageShowdownHall from '../assets/images/stage_showdown_hall_1797595746610.jpg';
+// Temporary fallback if those 5 stage .jpg files are missing from src/assets/images/
+const stageCampusGatesNight = "";
+const stageCourtyardWalkway = "";
+const stageDetentionWing = "";
+const stageMediaLab = "";
+const stageShowdownHall = "";
 import stageTribunalFloor from '../assets/images/stage_tribunal_floor_1797175834178.jpg';
 import type { ExtendedStageId } from '../types/app';
 
