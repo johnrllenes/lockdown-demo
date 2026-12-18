@@ -5,7 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
-  const repoBase = '/YOUR_REPO_NAME/';
+  const repoBase = '/lockdown-demo/';
 
   return {
     base: repoBase,
